@@ -51,8 +51,8 @@ export SEO_API_KEY="vseo_..."
 
 | Placement | Allowed |
 |---|---|
-| `Authorization: Bearer <key>` header | yes — preferred for the remote transport |
-| `SEO_API_KEY` environment variable | yes — preferred for the stdio transport |
+| `Authorization: Bearer <key>` header | yes |
+| `SEO_API_KEY` environment variable, referenced from the config | yes |
 | Anywhere in the URL (query string, path, userinfo) | **never** |
 
 **Never put the key in a URL.** URLs end up in shell history, proxy logs, server
@@ -62,24 +62,17 @@ over pasting the literal key into a file that may be committed. If you do write 
 literal key into a config file, check that the file is git-ignored and tell the
 user.
 
-## 3. Choose a transport
+## 3. Connect over Streamable HTTP
 
-| | Remote — Streamable HTTP (**preferred**) | Local — stdio over npm |
-|---|---|---|
-| Endpoint / command | `https://app.getcited.dev/api/mcp` | `npx -y getcited-mcp` |
-| Auth | `Authorization: Bearer <key>` header | `SEO_API_KEY` env var |
-| Needs Node installed | no | yes (Node 22+) |
-| Latency | one hop | two hops |
+| | |
+|---|---|
+| Endpoint | `https://app.getcited.dev/api/mcp` |
+| Auth | `Authorization: Bearer <key>` header |
+| Needs Node installed | no |
 
-**Default to the remote transport.** It is always up to date and needs no local
-runtime.
-
-Use the stdio transport only when the client cannot do remote HTTP MCP servers or
-cannot send custom headers, or when the user is behind a proxy that blocks it.
-The stdio package is a **thin proxy**: it connects to the same remote endpoint as
-an MCP client and re-exposes the tools over stdio. It reads `SEO_API_KEY`
-(required) and `SEO_API_URL` (optional, defaults to
-`https://app.getcited.dev/api/mcp`). It holds no data of its own.
+The server is hosted, so there is nothing to install or run on the user's
+machine. A client that cannot do remote HTTP MCP servers, or cannot send a
+custom header, is not supported yet.
 
 ## 4. Per-client configuration
 
@@ -89,17 +82,11 @@ the client expands environment variables.
 
 ### Claude Code
 
-Remote (preferred) — run this, do not hand-edit config:
+Run this, do not hand-edit config:
 
 ```bash
 claude mcp add --transport http getcited https://app.getcited.dev/api/mcp \
   --header "Authorization: Bearer ${SEO_API_KEY}"
-```
-
-stdio:
-
-```bash
-claude mcp add getcited --env SEO_API_KEY="${SEO_API_KEY}" -- npx -y getcited-mcp
 ```
 
 Add `--scope project` to write `.mcp.json` in the repo (shared with the team — use
@@ -124,28 +111,12 @@ Equivalent `.mcp.json`, if you must write the file directly:
 
 File: `~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` (this project).
 
-Remote (preferred):
-
 ```json
 {
   "mcpServers": {
     "getcited": {
       "url": "https://app.getcited.dev/api/mcp",
       "headers": { "Authorization": "Bearer vseo_..." }
-    }
-  }
-}
-```
-
-stdio:
-
-```json
-{
-  "mcpServers": {
-    "getcited": {
-      "command": "npx",
-      "args": ["-y", "getcited-mcp"],
-      "env": { "SEO_API_KEY": "vseo_..." }
     }
   }
 }
@@ -180,35 +151,10 @@ this form:
 }
 ```
 
-stdio:
-
-```json
-{
-  "inputs": [
-    {
-      "id": "getcited-key",
-      "type": "promptString",
-      "description": "GetCited API key (Settings -> API keys)",
-      "password": true
-    }
-  ],
-  "servers": {
-    "getcited": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "getcited-mcp"],
-      "env": { "SEO_API_KEY": "${input:getcited-key}" }
-    }
-  }
-}
-```
-
 ### Windsurf
 
 File: `~/.codeium/windsurf/mcp_config.json`. Windsurf names the remote URL key
 `serverUrl`.
-
-Remote (preferred):
 
 ```json
 {
@@ -216,20 +162,6 @@ Remote (preferred):
     "getcited": {
       "serverUrl": "https://app.getcited.dev/api/mcp",
       "headers": { "Authorization": "Bearer vseo_..." }
-    }
-  }
-}
-```
-
-stdio:
-
-```json
-{
-  "mcpServers": {
-    "getcited": {
-      "command": "npx",
-      "args": ["-y", "getcited-mcp"],
-      "env": { "SEO_API_KEY": "vseo_..." }
     }
   }
 }
@@ -243,28 +175,12 @@ File: `~/.gemini/config/mcp_config.json` (all workspaces) or
 `.agents/mcp_config.json` (this workspace). Antigravity uses the same
 `serverUrl` key as Windsurf; `url` and `httpUrl` are not accepted.
 
-Remote (preferred):
-
 ```json
 {
   "mcpServers": {
     "getcited": {
       "serverUrl": "https://app.getcited.dev/api/mcp",
       "headers": { "Authorization": "Bearer vseo_..." }
-    }
-  }
-}
-```
-
-stdio:
-
-```json
-{
-  "mcpServers": {
-    "getcited": {
-      "command": "npx",
-      "args": ["-y", "getcited-mcp"],
-      "env": { "SEO_API_KEY": "vseo_..." }
     }
   }
 }
@@ -278,8 +194,6 @@ connected.
 File: `cline_mcp_settings.json` (open it from the Cline MCP Servers panel →
 **Configure MCP Servers**).
 
-Remote (preferred):
-
 ```json
 {
   "mcpServers": {
@@ -287,22 +201,6 @@ Remote (preferred):
       "type": "streamableHttp",
       "url": "https://app.getcited.dev/api/mcp",
       "headers": { "Authorization": "Bearer vseo_..." },
-      "disabled": false,
-      "autoApprove": []
-    }
-  }
-}
-```
-
-stdio:
-
-```json
-{
-  "mcpServers": {
-    "getcited": {
-      "command": "npx",
-      "args": ["-y", "getcited-mcp"],
-      "env": { "SEO_API_KEY": "vseo_..." },
       "disabled": false,
       "autoApprove": []
     }
@@ -319,7 +217,7 @@ prompting, only the read-only tools belong there: `list_projects`,
 
 File: `~/.codex/config.toml`.
 
-Remote (preferred) — keep the key in the environment and point Codex at the
+Keep the key in the environment and point Codex at the
 variable name rather than inlining it:
 
 ```toml
@@ -328,26 +226,15 @@ url = "https://app.getcited.dev/api/mcp"
 bearer_token_env_var = "SEO_API_KEY"
 ```
 
-stdio:
-
-```toml
-[mcp_servers.getcited]
-command = "npx"
-args = ["-y", "getcited-mcp"]
-env = { SEO_API_KEY = "vseo_..." }
-```
-
 Codex reads `config.toml` at startup, so restart the CLI afterwards. If your
-Codex build does not recognise `bearer_token_env_var`, use the stdio block above
-rather than putting the key in the URL.
+Codex build does not recognise `bearer_token_env_var`, update Codex rather than
+putting the key in the URL.
 
 ### Gemini CLI
 
 File: `~/.gemini/settings.json` (global) or `.gemini/settings.json` (project).
 Gemini CLI names the streamable-HTTP key `httpUrl` and expands `$VAR` /
 `${VAR}` from the environment.
-
-Remote (preferred):
 
 ```json
 {
@@ -356,20 +243,6 @@ Remote (preferred):
       "httpUrl": "https://app.getcited.dev/api/mcp",
       "headers": { "Authorization": "Bearer ${SEO_API_KEY}" },
       "timeout": 30000
-    }
-  }
-}
-```
-
-stdio:
-
-```json
-{
-  "mcpServers": {
-    "getcited": {
-      "command": "npx",
-      "args": ["-y", "getcited-mcp"],
-      "env": { "SEO_API_KEY": "${SEO_API_KEY}" }
     }
   }
 }
@@ -391,23 +264,18 @@ Verify with `/mcp` inside the Gemini CLI.
 |---|---|---|
 | `401` / `Unauthorized` | key missing, revoked, or sent without the `Bearer ` prefix | Re-check the header is exactly `Authorization: Bearer vseo_...`. Regenerate the key on Settings → API keys. |
 | Server shows as connected but has no tools | client connected to the wrong URL | The path is `/api/mcp`, on `app.getcited.dev`, not the marketing domain. |
-| stdio server lists tools but every call fails with "SEO_API_KEY is not set" | `SEO_API_KEY` not set | Without a key the proxy only serves the bundled tool list. Set it in the `env` block of the client config. |
-| `command not found: npx` | Node not installed | Install Node 22+, or switch to the remote transport, which needs no runtime. |
 | A quota error from a tool | plan limit reached | Metered operations are capped per plan. The user upgrades in the app; do not retry in a loop. |
 | `run_audit` queues but nothing happens | worker not running (self-hosted/dev only) | On the hosted service this is automatic. |
 
 ## 7. Self-hosted / local development
 
 Point at a local instance by overriding the URL — the key still travels in the
-header or `SEO_API_KEY`, never in the URL:
+header, never in the URL:
 
 ```bash
 claude mcp add --transport http getcited http://localhost:3000/api/mcp \
   --header "Authorization: Bearer ${SEO_API_KEY}"
 ```
-
-For the stdio proxy, set `SEO_API_URL=http://localhost:3000/api/mcp` alongside
-`SEO_API_KEY`.
 
 ## 8. Links
 
@@ -416,4 +284,3 @@ For the stdio proxy, set `SEO_API_URL=http://localhost:3000/api/mcp` alongside
 - Support: https://getcited.dev/support
 - Privacy: https://getcited.dev/privacy
 - Registry entry: `dev.getcited/mcp`
-- npm package: `getcited-mcp`

@@ -41,7 +41,8 @@ function readApiUrl(): URL {
 
 const MISSING_KEY =
   "SEO_API_KEY is not set. Create an API key in your GetCited settings and " +
-  "pass it to this process, e.g. SEO_API_KEY=vseo_... npx getcited-mcp";
+  "pass it to this process as SEO_API_KEY, or connect your client directly to " +
+  "https://app.getcited.dev/api/mcp. See https://getcited.dev/docs/mcp";
 
 async function serveOffline(): Promise<void> {
   process.stderr.write(

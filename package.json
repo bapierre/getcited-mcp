@@ -9,6 +9,9 @@
     "type": "git",
     "url": "git+https://github.com/bapierre/getcited-mcp.git"
   },
+  "bugs": {
+    "url": "https://github.com/bapierre/getcited-mcp/issues"
+  },
   "keywords": [
     "mcp",
     "modelcontextprotocol",
@@ -28,11 +31,15 @@
     "dist/tool-snapshot.js",
     "dist/tool-snapshot.d.ts"
   ],
+  "engines": {
+    "node": ">=22"
+  },
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "prepublishOnly": "npm run build && node scripts/check-offline.mjs",
     "snapshot": "node scripts/snapshot-tools.mjs"
   },
   "dependencies": {

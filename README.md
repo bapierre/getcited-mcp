@@ -4,7 +4,7 @@
 
 Client-side pieces for connecting a coding agent to [GetCited](https://getcited.dev):
 the MCP server definition, a Claude Code plugin with its skills, a Gemini CLI
-extension, and a small stdio proxy for clients that cannot speak Streamable HTTP.
+extension, and the source of a small stdio proxy that is not published to npm yet.
 
 GetCited audits a site the way an answer engine reads it, tracks where it ranks,
 records which AI engines cite it, and files each measured problem as an action
@@ -46,12 +46,16 @@ claude mcp add --transport http getcited https://app.getcited.dev/api/mcp \
 gemini extensions install https://github.com/bapierre/getcited-mcp
 ```
 
-**Clients without a remote transport** (Claude Desktop, whose config takes a
-command rather than a URL) use the stdio proxy in `src/`:
+**Clients that only take a command** and cannot connect to a URL with a custom
+header are not supported yet.
 
-```bash
-claude mcp add getcited --env SEO_API_KEY="vseo_..." -- npx -y getcited-mcp
-```
+`llms-install.md` is the same instructions written for an agent, so you can tell
+your assistant to set this up rather than doing it yourself.
+
+## The stdio proxy
+
+`src/` holds a proxy that re-exposes the hosted server over stdio. It is not
+published to npm yet, so there is no install command for it. It reads:
 
 | Variable | Required | Meaning |
 | --- | --- | --- |
@@ -62,9 +66,6 @@ Without `SEO_API_KEY` the proxy still starts and lists the tools from a bundled
 snapshot (`src/tool-snapshot.ts`), so registries can inspect it; every call then
 fails with a message naming the variable. Refresh the snapshot after the hosted
 tool list changes with `npm run build && SEO_API_KEY=vseo_... npm run snapshot`.
-
-`llms-install.md` is the same instructions written for an agent, so you can tell
-your assistant to set this up rather than doing it yourself.
 
 ## What is in here
 

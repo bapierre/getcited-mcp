@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
+      - name: No npx install command while the package is unpublished
+        run: node scripts/check-public-text.mjs
       - run: npm ci --no-audit --no-fund
       - run: npm audit --audit-level=high
       - run: npm run build

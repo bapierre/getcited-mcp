@@ -4,8 +4,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-// src/ is the proxy's own code, not install instructions.
-const files = execFileSync("git", ["ls-files", "-z", "--", ".", ":!src", ":!scripts/check-public-text.mjs"], {
+const files = execFileSync("git", ["ls-files", "-z", "--", ".", ":!scripts/check-public-text.mjs"], {
   encoding: "utf8",
 })
   .split("\0")
